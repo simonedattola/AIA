@@ -183,7 +183,7 @@ export default function AdminMembersPage() {
     if (!f) return;
     setUploadingPhoto(true);
     try {
-      const res = await adminUpload(f);
+      const res = await adminUpload(f, { purpose: "member-photo" });
       setEditing({ ...editing, photoUrl: res.url });
       toast.success("Foto caricata");
     } catch (err) {

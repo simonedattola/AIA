@@ -504,14 +504,40 @@ async def portal_storico(season: Optional[str] = None, auth=Depends(require_memb
     db = get_db()
     mid = auth["memberId"]
     m = await _get_member(db, mid)
-    q: dict = {"memberId": mid}
-    if not mid:
-        q = {"memberName": f"{m.get('firstName', '')} {m.get('lastName', '')}".strip()}
-    all_items = (
-        await db.designations.find(q, {"_id": 0}).sort("matchDate", -1).to_list(1000)
-    )
+    from ..designation_queries import member_designations_query
     from ..designation_enrich import enrich_designation, build_member_lookups
     from ..member_roles import legacy_arbitri_query
+
+    # Stesso matching del profilo pubblico (id / slug / nome), così lo storico
+    # non sparisce se le designazioni erano collegate con un memberId obsoleto.
+    query_all = member_designations_query(m, season=None, include_pending=True)
+    if not query_all:
+        return {
+            "stats": {
+                "stagione": season or current_season_label(),
+                "categoriaMassima": "",
+                "totaleDesignazioni": 0,
+            },
+            "seasonsAvailable": [],
+            "activeSeason": season or current_season_label(),
+            "designations": [],
+        }
+
+    all_items = (
+        await db.designations.find(query_all, {"_id": 0})
+        .sort("matchDate", -1)
+        .to_list(2000)
+    )
+    slug_val = (m.get("slug") or "").strip()
+    for d in all_items:
+        updates = {}
+        if mid and d.get("memberId") != mid:
+            updates["memberId"] = mid
+        if slug_val and (d.get("memberSlug") or "") != slug_val:
+            updates["memberSlug"] = slug_val
+        if updates:
+            await db.designations.update_one({"id": d["id"]}, {"$set": updates})
+            d.update(updates)
 
     members = await db.members.find(legacy_arbitri_query(), {"_id": 0}).to_list(2000)
     slug_by_id, member_by_name = build_member_lookups(members)
@@ -604,6 +630,8 @@ async def portal_utility(auth=Depends(require_member)):
         row = {**item}
         if row.get("fileUrl"):
             row["fileUrl"] = resolve_media_url(row["fileUrl"])
+        if row.get("logoUrl"):
+            row["logoUrl"] = resolve_media_url(row["logoUrl"])
         if row.get("url") and not row["url"].startswith(("http://", "https://", "/")):
             row["url"] = resolve_media_url(row["url"])
         links.append(row)
@@ -1215,10 +1243,18 @@ async def portal_upload_foto(
     ext = Path(file.filename or "").suffix.lower() or ".bin"
     if ext not in {".jpg", ".jpeg", ".png", ".webp", ".gif"}:
         raise HTTPException(status_code=400, detail="Formato non supportato")
-    name = f"{uuid.uuid4().hex}{ext}"
     from ..media_urls import resolve_media_url
+    from ..member_photo import prepare_member_photo_bytes
 
-    rel_path = upload_storage.save_upload(name, file)
+    raw = await file.read()
+    try:
+        processed = prepare_member_photo_bytes(raw)
+    except Exception as exc:
+        raise HTTPException(
+            status_code=400, detail=f"Immagine non valida: {exc}"
+        ) from exc
+    name = f"{uuid.uuid4().hex}.jpg"
+    rel_path = upload_storage.save_bytes(name, processed)
     url = resolve_media_url(rel_path)
     db = get_db()
     await db.members.update_one(

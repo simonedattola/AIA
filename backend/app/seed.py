@@ -1996,6 +1996,7 @@ async def run_all():
     if n_legnano:
         logger.info("Documenti AIA Legnano importati: %s", n_legnano)
     await ensure_document_section_categories()
-    from .utility_migration import ensure_utility_seed
+    from .utility_migration import ensure_utility_seed, ensure_public_utility_page
 
     await ensure_utility_seed(db=None)
+    await ensure_public_utility_page(db=None)

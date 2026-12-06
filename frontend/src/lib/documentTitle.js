@@ -11,6 +11,7 @@ export const DOCUMENT_TITLE_BY_SLUG = {
   osservatori: "Osservatori",
   news: "News",
   eventi: "Eventi",
+  utility: "Utility",
   contatti: "Contatti",
   "diventa-arbitro": "Diventa arbitro",
 };
@@ -68,6 +69,7 @@ export function documentTitleSegmentForPath(pathname) {
     "/osservatori": DOCUMENT_TITLE_BY_SLUG.osservatori,
     "/news": DOCUMENT_TITLE_BY_SLUG.news,
     "/eventi": DOCUMENT_TITLE_BY_SLUG.eventi,
+    "/utility": DOCUMENT_TITLE_BY_SLUG.utility,
     "/contatti": DOCUMENT_TITLE_BY_SLUG.contatti,
     "/diventa-arbitro": DOCUMENT_TITLE_BY_SLUG["diventa-arbitro"],
     "/area-associati/login": "Accesso area associati",

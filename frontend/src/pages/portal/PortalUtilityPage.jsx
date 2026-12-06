@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import { ExternalLink } from "lucide-react";
 import { portalUtility } from "../../lib/portal-api";
 import { filterUtilityItems, UTILITY_SECTIONS } from "../../lib/utility";
-import UtilityItemsList from "../../components/utility/UtilityItemsList";
 import UtilityRtoSessions from "../../components/utility/UtilityRtoSessions";
 import PoloInfoSection from "../../components/utility/PoloInfoSection";
+import UtilityLinksGrid from "../../components/utility/UtilityLinksGrid";
 import { PortalPageHeader, PortalSearchBar } from "../../components/portal/portal-ui";
 
 const sectionHeading = "text-sm font-semibold uppercase tracking-wider text-slate-500";
@@ -45,13 +47,31 @@ export default function PortalUtilityPage() {
     <div data-testid="portal-utility-page">
       <PortalPageHeader
         title="Utility"
-        description="Materiale eventi, informazioni sul polo e link utili per gli associati."
+        description="Materiale degli eventi RTO per gli associati. Polo, link istituzionali e regolamenti sono anche nella Utility pubblica del sito; i download restano in Documenti."
       />
 
       {loading ? (
         <p className="text-sm text-slate-500">Caricamento…</p>
       ) : (
         <>
+          <div className="mb-6 flex flex-wrap gap-3 text-sm">
+            <Link
+              to="/utility"
+              className="inline-flex items-center gap-1.5 text-navy-700 hover:text-navy-900 font-medium underline-offset-2 hover:underline"
+              data-testid="portal-utility-public-link"
+            >
+              Apri Utility pubblica
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+            </Link>
+            <Link
+              to="/area-associati/documenti"
+              className="inline-flex items-center gap-1.5 text-slate-600 hover:text-navy-800 underline-offset-2 hover:underline"
+              data-testid="portal-utility-docs-link"
+            >
+              Vai a Documenti
+            </Link>
+          </div>
+
           <PortalSearchBar
             value={search}
             onChange={setSearch}
@@ -87,9 +107,8 @@ export default function PortalUtilityPage() {
               <h2 id="utility-links-heading" className={`${sectionHeading} mb-4`}>
                 {UTILITY_SECTIONS.link_utili}
               </h2>
-              <UtilityItemsList
+              <UtilityLinksGrid
                 items={links}
-                variant="link"
                 emptyMessage={search.trim() ? "Nessun link corrisponde alla ricerca." : "Nessun link disponibile."}
               />
             </section>

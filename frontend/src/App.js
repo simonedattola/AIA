@@ -16,6 +16,7 @@ import ArbitriPage from "./pages/ArbitriPage";
 import OsservatoriPage from "./pages/OsservatoriPage";
 import AssociatoProfilePage from "./pages/AssociatoProfilePage";
 import EventiPage from "./pages/EventiPage";
+import UtilityPage from "./pages/UtilityPage";
 import ContattiPage from "./pages/ContattiPage";
 import PortalLoginPage from "./pages/portal/PortalLoginPage";
 import AssociatoLayout from "./components/portal/AssociatoLayout";
@@ -101,6 +102,7 @@ function App() {
             <Route path="/news" element={<PublicWrapper><NewsListPage /></PublicWrapper>} />
             <Route path="/news/:slug" element={<PublicWrapper><NewsDetailRoute /></PublicWrapper>} />
             <Route path="/eventi" element={<PublicWrapper><EventiPage /></PublicWrapper>} />
+            <Route path="/utility" element={<PublicWrapper><UtilityPage /></PublicWrapper>} />
             <Route path="/diventa-arbitro" element={<PublicWrapper><DiventaArbitroPage /></PublicWrapper>} />
             <Route path="/contatti" element={<PublicWrapper><ContattiPage /></PublicWrapper>} />
             <Route path="/risorse" element={<Navigate to="/" replace />} />

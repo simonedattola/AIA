@@ -10,6 +10,7 @@ from app.db import get_db
 from app.member_category import refresh_member_category
 from app.member_roles import normalize_member
 
+# ID storico (seed); in produzione si risolve sempre per slug.
 MEMBER_ID = "690637ee-0bf2-45a0-9ee0-4e89db58209e"
 MEMBER_SLUG = "simone-dattola"
 MEMBER_NAME = "Simone Dattola"
@@ -111,16 +112,43 @@ def _split_championship(text: str) -> tuple[str, str]:
 
 async def main() -> None:
     db = get_db()
-    member = await db.members.find_one({"id": MEMBER_ID}, {"_id": 0})
+    member = await db.members.find_one({"slug": MEMBER_SLUG}, {"_id": 0})
     if not member:
-        raise SystemExit(f"Member {MEMBER_ID} not found")
+        member = await db.members.find_one({"id": MEMBER_ID}, {"_id": 0})
+    if not member:
+        raise SystemExit(f"Member slug={MEMBER_SLUG} / id={MEMBER_ID} not found")
+
+    member_id = member["id"]
+    member_slug = (member.get("slug") or MEMBER_SLUG).strip()
+    member_name = (
+        f"{member.get('firstName', '')} {member.get('lastName', '')}".strip()
+        or MEMBER_NAME
+    )
+
+    # Ricollega eventuali gare storiche importate con un id membro obsoleto
+    await db.designations.update_many(
+        {
+            "$or": [
+                {"memberId": MEMBER_ID},
+                {"memberSlug": MEMBER_SLUG},
+                {"memberName": {"$regex": f"^{re.escape(MEMBER_NAME)}$", "$options": "i"}},
+            ]
+        },
+        {
+            "$set": {
+                "memberId": member_id,
+                "memberSlug": member_slug,
+                "memberName": member_name,
+            }
+        },
+    )
 
     removed = 0
     for date_it, home, away in REFUSED_MATCHES:
         match_date = _to_iso_date(date_it)
         res = await db.designations.delete_many(
             {
-                "memberId": MEMBER_ID,
+                "memberId": member_id,
                 "matchDate": {"$regex": f"^{match_date}"},
                 "matchHome": home,
                 "matchAway": away,
@@ -138,7 +166,7 @@ async def main() -> None:
 
         existing = await db.designations.find_one(
             {
-                "memberId": MEMBER_ID,
+                "memberId": member_id,
                 "matchDate": {"$regex": f"^{match_date}"},
                 "matchHome": home,
                 "matchAway": away,
@@ -161,9 +189,9 @@ async def main() -> None:
             "matchLabel": match_label,
             "category": championship_raw.strip(),
             "role": role,
-            "memberName": MEMBER_NAME,
-            "memberId": MEMBER_ID,
-            "memberSlug": MEMBER_SLUG,
+            "memberName": member_name,
+            "memberId": member_id,
+            "memberSlug": member_slug,
             "status": "published",
             "source": "manual",
             "refereeSection": "Legnano",
@@ -174,8 +202,11 @@ async def main() -> None:
 
     normalize_member(member)
     category = await refresh_member_category(db, member, persist=True)
-    total = await db.designations.count_documents({"memberId": MEMBER_ID})
-    print(f"removed={removed} inserted={inserted} skipped={skipped} total={total} category={category!r}")
+    total = await db.designations.count_documents({"memberId": member_id})
+    print(
+        f"member_id={member_id} removed={removed} inserted={inserted} "
+        f"skipped={skipped} total={total} category={category!r}"
+    )
 
 
 if __name__ == "__main__":

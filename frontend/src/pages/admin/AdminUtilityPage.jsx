@@ -39,6 +39,7 @@ const emptyItem = () => ({
   description: "",
   url: "",
   fileUrl: "",
+  logoUrl: "",
   section: "link_utili",
   sortOrder: 0,
 });
@@ -68,6 +69,15 @@ function ItemEditForm({ editing, setEditing }) {
             onChange={(e) => setEditing({ ...editing, url: e.target.value })}
             className={adminInputCls}
             placeholder="https://..."
+          />
+        </AdminField>
+        <AdminField label="Logo (URL opzionale)">
+          <input
+            value={editing.logoUrl || ""}
+            onChange={(e) => setEditing({ ...editing, logoUrl: e.target.value })}
+            className={adminInputCls}
+            placeholder="https://... oppure lascia vuoto (favicon automatica)"
+            data-testid="admin-utility-logo-url"
           />
         </AdminField>
       </div>
@@ -142,7 +152,7 @@ export default function AdminUtilityPage() {
     <div data-testid="admin-utility-page">
       <AdminPageHeader
         title="Utility"
-        description="Materiale allegato agli eventi, testo polo e link utili per gli associati."
+        description="Materiale eventi (area associati). Polo, link utili e documenti compaiono anche nella Utility pubblica del sito."
       />
 
       <AdminFilterTabs tabs={TABS} active={tab} onChange={setTab} />
