@@ -491,6 +491,7 @@ class UtilityItem(BaseModel):
     description: str = ""
     url: str = ""
     fileUrl: str = ""
+    logoUrl: str = ""  # logo opzionale per card link utili (sito pubblico)
     sortOrder: int = 0
     createdAt: str = Field(default_factory=_now)
 

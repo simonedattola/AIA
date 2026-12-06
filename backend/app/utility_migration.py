@@ -76,6 +76,53 @@ async def ensure_utility_polo_content(db) -> None:
     )
 
 
+async def ensure_public_utility_page(db=None) -> None:
+    """Crea/aggiorna la pagina sistema Utility nel menu (tra Eventi e Contatti)."""
+    from .db import get_db
+    from .models import Page
+
+    if db is None:
+        db = get_db()
+
+    existing = await db.pages.find_one({"slug": "utility"}, {"_id": 0, "id": 1})
+    patch = {
+        "slug": "utility",
+        "title": "Utility",
+        "template": "system",
+        "status": "published",
+        "showInMenu": True,
+        "menuLabel": "Utility",
+        "menuOrder": 8,
+        "menuHighlight": False,
+        "eyebrow": "Risorse",
+        "heading": "Utility",
+        "summary": "Polo atletico, link utili e documentazione per associati e pubblico.",
+        "metaTitle": "Utility · AIA Legnano",
+        "metaDescription": "Link utili, informazioni sul polo atletico e regolamenti della Sezione AIA Legnano.",
+    }
+    if existing:
+        await db.pages.update_one(
+            {"slug": "utility"},
+            {
+                "$set": {
+                    "showInMenu": True,
+                    "menuLabel": "Utility",
+                    "menuOrder": 8,
+                    "status": "published",
+                    "template": "system",
+                    "title": "Utility",
+                }
+            },
+        )
+    else:
+        await db.pages.insert_one(Page(**patch).model_dump().copy())
+
+    # Sposta Contatti dopo Utility se ancora all'ordine precedente
+    contatti = await db.pages.find_one({"slug": "contatti"}, {"_id": 0, "menuOrder": 1})
+    if contatti and int(contatti.get("menuOrder") or 0) <= 8:
+        await db.pages.update_one({"slug": "contatti"}, {"$set": {"menuOrder": 9}})
+
+
 async def ensure_utility_seed(db=None) -> None:
     """Insert link utili and polo content."""
     from .db import get_db
@@ -86,6 +133,7 @@ async def ensure_utility_seed(db=None) -> None:
 
     await ensure_utility_polo_content(db)
     await migrate_rto_utility_material(db)
+    await ensure_public_utility_page(db)
 
     link_count = await db.utility_items.count_documents({"section": "link_utili"})
     if link_count > 0:

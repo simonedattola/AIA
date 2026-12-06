@@ -8,6 +8,7 @@ export const SYSTEM_ROUTES = {
   osservatori: "/osservatori",
   news: "/news",
   eventi: "/eventi",
+  utility: "/utility",
   contatti: "/contatti",
   "diventa-arbitro": "/diventa-arbitro",
   "area-associati": "/area-associati/login",
@@ -27,6 +28,7 @@ export const COMPACT_HEADER_SLUGS = new Set([
   "osservatori",
   "news",
   "eventi",
+  "utility",
   "contatti",
 ]);
 

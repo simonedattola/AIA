@@ -565,6 +565,37 @@ async def list_documents(category: Optional[str] = None):
     return docs
 
 
+@router.get("/utility")
+async def get_public_utility():
+    """Polo atletico, link utili e documenti regolamentari per la pagina pubblica Utility."""
+    from ..media_urls import resolve_media_url
+
+    db = get_db()
+    settings = await db.site_settings.find_one(
+        {"id": "site-settings"}, {"_id": 0, "utilityPolo": 1}
+    )
+    polo = (settings or {}).get("utilityPolo") or {}
+    links = (
+        await db.utility_items.find({"section": "link_utili"}, {"_id": 0})
+        .sort("sortOrder", 1)
+        .to_list(200)
+    )
+    for item in links:
+        if item.get("logoUrl"):
+            item["logoUrl"] = resolve_media_url(item["logoUrl"])
+        if item.get("fileUrl"):
+            item["fileUrl"] = resolve_media_url(item["fileUrl"])
+    docs = await db.documents.find({}, {"_id": 0}).sort("sortOrder", 1).to_list(500)
+    for d in docs:
+        if d.get("fileUrl"):
+            d["fileUrl"] = resolve_media_url(d["fileUrl"])
+    return {
+        "polo": {"bodyHtml": (polo.get("bodyHtml") or "")},
+        "link_utili": links,
+        "documents": docs,
+    }
+
+
 @router.get("/albums")
 async def list_albums():
     db = get_db()

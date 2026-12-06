@@ -1910,16 +1910,31 @@ async def admin_upload_gallery_image(
 
 # ---- Upload ----
 @router.post("/upload")
-async def admin_upload(file: UploadFile = File(...), admin=Depends(require_admin)):
+async def admin_upload(
+    file: UploadFile = File(...),
+    purpose: str = Query("", description="member-photo = normalizza JPEG profilo"),
+    admin=Depends(require_admin),
+):
     import uuid as _u
 
     ext = Path(file.filename or "").suffix.lower() or ".bin"
     if ext not in {".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg"}:
         raise HTTPException(400, "Formato non supportato")
-    name = f"{_u.uuid4().hex}{ext}"
     from ..media_urls import resolve_media_url
 
-    rel_path = upload_storage.save_upload(name, file)
+    if (purpose or "").strip().lower() == "member-photo":
+        from ..member_photo import prepare_member_photo_bytes
+
+        raw = await file.read()
+        try:
+            processed = prepare_member_photo_bytes(raw)
+        except Exception as exc:
+            raise HTTPException(400, f"Immagine non valida: {exc}") from exc
+        name = f"{_u.uuid4().hex}.jpg"
+        rel_path = upload_storage.save_bytes(name, processed)
+    else:
+        name = f"{_u.uuid4().hex}{ext}"
+        rel_path = upload_storage.save_upload(name, file)
     abs_url = resolve_media_url(rel_path)
     # Persist record
     db = get_db()

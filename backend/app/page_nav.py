@@ -8,6 +8,7 @@ SYSTEM_PAGE_HREFS = {
     "osservatori": "/osservatori",
     "news": "/news",
     "eventi": "/eventi",
+    "utility": "/utility",
     "contatti": "/contatti",
     "diventa-arbitro": "/diventa-arbitro",
     "area-associati": "/area-associati/login",
@@ -68,10 +69,17 @@ MENU_PAGE_DEFAULTS = [
         "showInMenu": True,
     },
     {
+        "slug": "utility",
+        "title": "Utility",
+        "menuLabel": "Utility",
+        "menuOrder": 8,
+        "showInMenu": True,
+    },
+    {
         "slug": "contatti",
         "title": "Contatti",
         "menuLabel": "Contatti",
-        "menuOrder": 8,
+        "menuOrder": 9,
         "showInMenu": True,
     },
     {

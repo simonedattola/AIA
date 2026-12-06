@@ -60,6 +60,7 @@ export const fetchStats = () => api.get("/public/stats").then((r) => r.data);
 export const fetchPage = (slug) => api.get(`/public/pages/${slug}`).then((r) => r.data);
 export const fetchTestimonials = () => api.get("/public/testimonials").then((r) => r.data);
 export const fetchDocuments = (params = {}) => api.get("/public/documents", { params }).then((r) => r.data);
+export const fetchPublicUtility = () => api.get("/public/utility").then((r) => r.data);
 export const fetchDocumentSections = () => api.get("/public/document-sections").then((r) => r.data);
 export const fetchAlbums = () => api.get("/public/albums").then((r) => r.data);
 export const fetchAlbum = (slug) => api.get(`/public/albums/${slug}`).then((r) => r.data);
@@ -200,10 +201,14 @@ export const adminCreateTestimonial = (data) => api.post("/admin/testimonials", 
 export const adminUpdateTestimonial = (id, data) => api.put(`/admin/testimonials/${id}`, data).then((r) => r.data);
 export const adminDeleteTestimonial = (id) => api.delete(`/admin/testimonials/${id}`).then((r) => r.data);
 
-export const adminUpload = (file) => {
+export const adminUpload = (file, opts = {}) => {
   const fd = new FormData();
   fd.append("file", file);
-  return api.post("/admin/upload", fd, { headers: { "Content-Type": "multipart/form-data" } }).then((r) => r.data);
+  const params = {};
+  if (opts.purpose) params.purpose = opts.purpose;
+  return api
+    .post("/admin/upload", fd, { headers: { "Content-Type": "multipart/form-data" }, params })
+    .then((r) => r.data);
 };
 
 export const adminUploadAttachment = (file) => {

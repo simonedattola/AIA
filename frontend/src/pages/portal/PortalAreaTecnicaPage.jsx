@@ -47,7 +47,7 @@ export default function PortalAreaTecnicaPage() {
     <div data-testid="portal-documenti-page">
       <PortalPageHeader
         title="Documenti"
-        description="Regolamenti, modulistica e materiali ufficiali AIA FIGC e sezionali."
+        description="Regolamenti, modulistica e materiali ufficiali AIA FIGC e sezionali. La stessa documentazione è disponibile anche nella Utility pubblica del sito."
       />
       {loading ? (
         <p className="text-sm text-slate-500">Caricamento documenti…</p>
