@@ -24,8 +24,7 @@ import PortalDashboardPage from "./pages/portal/PortalDashboardPage";
 import PortalProfiloPage from "./pages/portal/PortalProfiloPage";
 import PortalCalendarioPage from "./pages/portal/PortalCalendarioPage";
 import PortalStoricoPage from "./pages/portal/PortalStoricoPage";
-import PortalAreaTecnicaPage from "./pages/portal/PortalAreaTecnicaPage";
-import PortalUtilityPage from "./pages/portal/PortalUtilityPage";
+import PortalMaterialiEventiPage from "./pages/portal/PortalMaterialiEventiPage";
 import PortalComunicazioniPage from "./pages/portal/PortalComunicazioniPage";
 import PortalPremiPage from "./pages/portal/PortalPremiPage";
 import PortalMediaPage from "./pages/portal/PortalMediaPage";
@@ -115,18 +114,19 @@ function App() {
                 <Route path="profilo" element={<PortalProfiloPage />} />
                 <Route path="calendario" element={<PortalCalendarioPage />} />
                 <Route path="storico-arbitrale" element={<PortalStoricoPage />} />
-                <Route path="documenti" element={<PortalAreaTecnicaPage />} />
-                <Route path="utility" element={<PortalUtilityPage />} />
+                <Route path="materiali-eventi" element={<PortalMaterialiEventiPage />} />
                 <Route path="comunicazioni-interne" element={<PortalComunicazioniPage />} />
                 <Route path="premi-e-menzioni" element={<PortalPremiPage />} />
                 <Route path="galleria" element={<PortalMediaPage />} />
                 <Route path="messaggi" element={<PortalMessaggiPage />} />
                 <Route path="storico" element={<Navigate to={PORTAL_ROUTES.storicoArbitrale} replace />} />
-                <Route path="area-tecnica" element={<Navigate to={PORTAL_ROUTES.documenti} replace />} />
+                <Route path="documenti" element={<Navigate to={PORTAL_ROUTES.materialiEventi} replace />} />
+                <Route path="utility" element={<Navigate to={PORTAL_ROUTES.materialiEventi} replace />} />
+                <Route path="area-tecnica" element={<Navigate to={PORTAL_ROUTES.materialiEventi} replace />} />
                 <Route path="comunicazioni" element={<Navigate to={PORTAL_ROUTES.comunicazioniInterne} replace />} />
                 <Route path="media" element={<Navigate to={PORTAL_ROUTES.galleria} replace />} />
                 <Route path="premi" element={<Navigate to={PORTAL_ROUTES.premiEMenzioni} replace />} />
-                <Route path="materiale-rto" element={<Navigate to={PORTAL_ROUTES.utility} replace />} />
+                <Route path="materiale-rto" element={<Navigate to={PORTAL_ROUTES.materialiEventi} replace />} />
                 <Route path="news" element={<Navigate to={PORTAL_ROUTES.comunicazioniInterne} replace />} />
               </Route>
             </Route>

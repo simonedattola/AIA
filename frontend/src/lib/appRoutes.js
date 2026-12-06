@@ -31,8 +31,11 @@ export const PORTAL_ROUTES = {
   comunicazioniInterne: "/area-associati/comunicazioni-interne",
   calendario: "/area-associati/calendario",
   storicoArbitrale: "/area-associati/storico-arbitrale",
-  documenti: "/area-associati/documenti",
-  utility: "/area-associati/utility",
+  materialiEventi: "/area-associati/materiali-eventi",
+  /** @deprecated redirect → materialiEventi */
+  documenti: "/area-associati/materiali-eventi",
+  /** @deprecated redirect → materialiEventi */
+  utility: "/area-associati/materiali-eventi",
   galleria: "/area-associati/galleria",
   premiEMenzioni: "/area-associati/premi-e-menzioni",
   messaggi: "/area-associati/messaggi",

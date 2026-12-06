@@ -53,6 +53,7 @@ export const PORTAL_ICONS = {
   storico: SITE_ICONS.storico,
   calendario: SITE_ICONS.events,
   utility: SITE_ICONS.utility,
+  materialiEventi: SITE_ICONS.utility,
   comunicazioni: SITE_ICONS.comunicazioni,
   documenti: SITE_ICONS.documents,
   premi: SITE_ICONS.premi,
