@@ -14,7 +14,9 @@ MEMBER_PHOTO_MAX_EDGE = 1600
 MEMBER_PHOTO_JPEG_QUALITY = 88
 
 
-def prepare_member_photo_bytes(data: bytes, max_edge: int = MEMBER_PHOTO_MAX_EDGE) -> bytes:
+def prepare_member_photo_bytes(
+    data: bytes, max_edge: int = MEMBER_PHOTO_MAX_EDGE
+) -> bytes:
     """
     Converte in JPEG RGB, corregge EXIF, ridimensiona.
     I file MPO (foto 3D/multi-frame da alcune fotocamere) spesso appaiono
