@@ -7,8 +7,9 @@ import {
 } from "@/design-system";
 import {
   fetchArticles, fetchEvents, fetchStats,
-  fetchTestimonials, fetchDocuments, fetchDocumentSections, submitLead,
+  fetchTestimonials, fetchDocuments, fetchDocumentSections, fetchPublicUtility, submitLead,
 } from "../lib/api";
+import UtilityLinksGrid from "../components/utility/UtilityLinksGrid";
 import { useSite } from "../lib/site-context";
 import { formatDateIt, contactPreferenceLabel, formatEventDateTimeIt } from "../lib/format";
 import { AttachmentList } from "../components/AttachmentList";
@@ -608,6 +609,56 @@ export function NewsSliderBlock({ config: c }) {
   );
 }
 
+/* ============ UTILITY LINKS / LINK UTILI IN HOME ============ */
+export function UtilityLinksBlock({ config: c }) {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const limit = Math.max(1, Number(c.limit) || 6);
+
+  useEffect(() => {
+    setLoading(true);
+    fetchPublicUtility()
+      .then((d) => {
+        const links = Array.isArray(d?.link_utili) ? d.link_utili : [];
+        setItems(links.slice(0, limit));
+      })
+      .catch(() => setItems([]))
+      .finally(() => setLoading(false));
+  }, [limit]);
+
+  return (
+    <section className="site-section bg-background" data-testid="utility-links-block">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {c.eyebrow && <Eyebrow as="div" className="mb-3 tracking-[0.25em]">{c.eyebrow}</Eyebrow>}
+        {c.title && <SectionTitle className="mb-3">{c.title}</SectionTitle>}
+        {c.intro && (
+          <p className="text-slate-600 text-sm sm:text-base max-w-2xl mt-2">{c.intro}</p>
+        )}
+        {(c.title || c.eyebrow) && <span className="gold-divider mt-6 block" />}
+
+        {loading ? (
+          <p className="text-slate-500 mt-10">Caricamento…</p>
+        ) : (
+          <div className="mt-10">
+            <UtilityLinksGrid
+              items={items}
+              emptyMessage="Nessun link disponibile al momento."
+            />
+          </div>
+        )}
+
+        {c.ctaLabel && c.ctaHref && (
+          <div className="mt-10 flex justify-start">
+            <CtaLink href={c.ctaHref} variant="primary">
+              {c.ctaLabel} <ArrowRight className="h-4 w-4" />
+            </CtaLink>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
 /* ============ EVENTS LIST / PROSSIMI EVENTI IN HOME ============ */
 const EV_MONTHS = ["GEN", "FEB", "MAR", "APR", "MAG", "GIU", "LUG", "AGO", "SET", "OTT", "NOV", "DIC"];
 
@@ -921,6 +972,7 @@ export function BlocksRenderer({ blocks = [], context = {} }) {
           case "stats": return <StatsBlock key={b.id} config={c} />;
           case "gallery": return <GalleryBlock key={b.id} config={c} />;
           case "news_slider": return <NewsSliderBlock key={b.id} config={c} />;
+          case "utility_links": return <UtilityLinksBlock key={b.id} config={c} />;
           case "events_list": return <EventsListBlock key={b.id} config={c} />;
           case "testimonials": return <TestimonialsBlock key={b.id} config={c} />;
           case "downloads": return <DownloadsBlock key={b.id} config={c} />;

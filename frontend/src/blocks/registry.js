@@ -138,6 +138,20 @@ export const BLOCK_TYPES = [
     },
   },
   {
+    type: "utility_links",
+    label: "Link utili",
+    desc: "Griglia link istituzionali con rimando a Utility.",
+    icon: SITE_ICONS.utility,
+    defaultConfig: {
+      eyebrow: "Risorse",
+      title: "Link utili",
+      intro: "Accesso rapido ai servizi e ai siti di riferimento per l'attività arbitrale.",
+      limit: 6,
+      ctaLabel: "Vai a Utility",
+      ctaHref: "/utility",
+    },
+  },
+  {
     type: "events_list",
     label: "Prossimi eventi",
     desc: "Si aggiorna automaticamente dal calendario.",

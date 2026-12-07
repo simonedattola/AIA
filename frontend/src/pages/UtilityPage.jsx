@@ -30,7 +30,7 @@ export default function UtilityPage() {
           <Eyebrow className="text-gold-300 mb-2">Risorse</Eyebrow>
           <PageTitle className="text-white mb-3">Utility</PageTitle>
           <p className="text-slate-200 text-base sm:text-lg max-w-2xl leading-relaxed">
-            Polo atletico, link istituzionali e documentazione utile per chi vive la sezione.
+            Link istituzionali, regolamenti e informazioni sul polo atletico sezionale.
           </p>
         </div>
       </section>
@@ -45,15 +45,7 @@ export default function UtilityPage() {
 
         {data && (
           <>
-            <section aria-labelledby="utility-public-polo">
-              <p className={sectionEyebrow}>Preparazione</p>
-              <SectionTitle id="utility-public-polo" className="mb-5">
-                Polo atletico
-              </SectionTitle>
-              <PoloInfoSection bodyHtml={data.polo?.bodyHtml || ""} />
-            </section>
-
-            <section aria-labelledby="utility-public-links" className="pt-4 border-t border-slate-200">
+            <section aria-labelledby="utility-public-links">
               <p className={sectionEyebrow}>Collegamenti</p>
               <SectionTitle id="utility-public-links" className="mb-2">
                 Link utili
@@ -76,6 +68,14 @@ export default function UtilityPage() {
                 documents={data.documents || []}
                 emptyMessage="Nessun documento pubblicato al momento."
               />
+            </section>
+
+            <section aria-labelledby="utility-public-polo" className="pt-4 border-t border-slate-200">
+              <p className={sectionEyebrow}>Preparazione</p>
+              <SectionTitle id="utility-public-polo" className="mb-5">
+                Polo atletico
+              </SectionTitle>
+              <PoloInfoSection bodyHtml={data.polo?.bodyHtml || ""} />
             </section>
           </>
         )}

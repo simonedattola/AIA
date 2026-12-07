@@ -883,6 +883,41 @@ async def ensure_home_hero_no_secondary_cta(db=None):
     return 1 if changed else 0
 
 
+async def ensure_home_utility_links_block(db=None) -> int:
+    """Home: inserisce il blocco Link utili subito dopo Vita sezionale e successi."""
+    if db is None:
+        db = get_db()
+    page = await db.pages.find_one({"slug": "home"}, {"_id": 0, "blocks": 1})
+    if not page:
+        return 0
+    blocks = list(page.get("blocks") or [])
+    if any(b.get("type") == "utility_links" for b in blocks):
+        return 0
+
+    new_block = _block(
+        "utility_links",
+        {
+            "eyebrow": "Risorse",
+            "title": "Link utili",
+            "intro": "Accesso rapido ai servizi e ai siti di riferimento per l'attività arbitrale.",
+            "limit": 6,
+            "ctaLabel": "Vai a Utility",
+            "ctaHref": "/utility",
+        },
+    )
+
+    insert_at = next(
+        (i + 1 for i, b in enumerate(blocks) if b.get("type") == "news_slider"),
+        None,
+    )
+    if insert_at is None:
+        insert_at = 1 if blocks and blocks[0].get("type") == "hero" else 0
+    blocks.insert(insert_at, new_block)
+    await db.pages.update_one({"slug": "home"}, {"$set": {"blocks": blocks}})
+    logger.info("Home: aggiunto blocco Link utili dopo news_slider")
+    return 1
+
+
 async def ensure_home_events_limit():
     """Home: massimo 3 prossimi eventi nel blocco events_list + widget Instagram."""
     db = get_db()
@@ -1412,6 +1447,17 @@ def build_system_pages():
                 "category": "",
                 "ctaLabel": "Tutte le news",
                 "ctaHref": "/news",
+            },
+        ),
+        _block(
+            "utility_links",
+            {
+                "eyebrow": "Risorse",
+                "title": "Link utili",
+                "intro": "Accesso rapido ai servizi e ai siti di riferimento per l'attività arbitrale.",
+                "limit": 6,
+                "ctaLabel": "Vai a Utility",
+                "ctaHref": "/utility",
             },
         ),
         _block(
@@ -1963,6 +2009,7 @@ async def run_all():
     await ensure_event_types_seed()
     await ensure_raduni_article_categories()
     await ensure_home_events_limit()
+    await ensure_home_utility_links_block()
     await ensure_eventi_list_layout()
     await ensure_home_corso_arbitri_cta_image()
     await ensure_diventa_arbitro_content_aia()
