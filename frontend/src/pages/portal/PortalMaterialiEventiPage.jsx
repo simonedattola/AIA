@@ -32,7 +32,7 @@ export default function PortalMaterialiEventiPage() {
   return (
     <div data-testid="portal-materiali-eventi-page">
       <PortalPageHeader
-        title="Materiali eventi"
+        title="Materiale eventi"
         description="Allegati e presentazioni delle sessioni e degli eventi sezionali a cui sei invitato."
       />
 

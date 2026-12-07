@@ -1,5 +1,5 @@
 export const UTILITY_SECTIONS = {
-  materiale_eventi: "Materiali eventi",
+  materiale_eventi: "Materiale eventi",
   link_utili: "Link utili",
   polo: "Informazioni sul polo",
 };

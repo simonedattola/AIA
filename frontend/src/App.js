@@ -114,7 +114,7 @@ function App() {
                 <Route path="profilo" element={<PortalProfiloPage />} />
                 <Route path="calendario" element={<PortalCalendarioPage />} />
                 <Route path="storico-arbitrale" element={<PortalStoricoPage />} />
-                <Route path="materiali-eventi" element={<PortalMaterialiEventiPage />} />
+                <Route path="materiale-eventi" element={<PortalMaterialiEventiPage />} />
                 <Route path="comunicazioni-interne" element={<PortalComunicazioniPage />} />
                 <Route path="premi-e-menzioni" element={<PortalPremiPage />} />
                 <Route path="galleria" element={<PortalMediaPage />} />
@@ -122,6 +122,7 @@ function App() {
                 <Route path="storico" element={<Navigate to={PORTAL_ROUTES.storicoArbitrale} replace />} />
                 <Route path="documenti" element={<Navigate to={PORTAL_ROUTES.materialiEventi} replace />} />
                 <Route path="utility" element={<Navigate to={PORTAL_ROUTES.materialiEventi} replace />} />
+                <Route path="materiali-eventi" element={<Navigate to={PORTAL_ROUTES.materialiEventi} replace />} />
                 <Route path="area-tecnica" element={<Navigate to={PORTAL_ROUTES.materialiEventi} replace />} />
                 <Route path="comunicazioni" element={<Navigate to={PORTAL_ROUTES.comunicazioniInterne} replace />} />
                 <Route path="media" element={<Navigate to={PORTAL_ROUTES.galleria} replace />} />

@@ -7,7 +7,7 @@ export const PORTAL_NAV = [
   { to: R.comunicazioniInterne, icon: SITE_ICONS.comunicazioni, label: "Comunicazioni interne" },
   { to: R.calendario, icon: SITE_ICONS.events, label: "Calendario" },
   { to: R.storicoArbitrale, icon: SITE_ICONS.storico, label: "Storico arbitrale" },
-  { to: R.materialiEventi, icon: SITE_ICONS.utility, label: "Materiali eventi" },
+  { to: R.materialiEventi, icon: SITE_ICONS.utility, label: "Materiale eventi" },
   { to: R.galleria, icon: SITE_ICONS.gallery, label: "Galleria" },
   { to: R.premiEMenzioni, icon: SITE_ICONS.premi, label: "Premi e menzioni" },
   { to: R.messaggi, icon: SITE_ICONS.messagesChat, label: "Messaggi" },
