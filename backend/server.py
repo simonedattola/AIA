@@ -269,7 +269,12 @@ if uses_streamed_uploads():
             raise HTTPException(404, "File non trovato")
         import mimetypes
 
-        ctype = mimetypes.guess_type(name)[0] or "application/octet-stream"
+        from app.image_compress import sniff_content_type
+
+        # Il nome può restare .png dopo la compressione: il browser segue i byte.
+        ctype = sniff_content_type(
+            data, mimetypes.guess_type(name)[0] or "application/octet-stream"
+        )
         return Response(content=data, media_type=ctype)
 
 else:

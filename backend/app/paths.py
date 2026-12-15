@@ -12,9 +12,10 @@ UPLOAD_DIR = Path(_upload_env) if _upload_env else (BACKEND_ROOT / "uploads")
 
 # STORAGE_BACKEND:
 #   auto   (default) → GridFS su MongoDB Atlas (mongodb+srv), altrimenti disco locale
-#   local  → solo disco (UPLOAD_DIR)
-#   gridfs → MongoDB GridFS (persiste su Atlas, gratis, ok su Railway)
+#   local  → solo disco (UPLOAD_DIR). Su Railway il disco è effimero se non c'è un volume.
+#   gridfs → MongoDB GridFS (persiste su Atlas). Le immagini passano da image_compress.
 #   s3/r2/minio → object storage
+# Produzione Railway oggi non ha un volume: i file restano su GridFS, compressi.
 def storage_backend() -> str:
     return (os.environ.get("STORAGE_BACKEND") or "auto").strip().lower()
 

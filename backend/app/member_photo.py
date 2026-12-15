@@ -11,7 +11,7 @@ logger = logging.getLogger(__name__)
 
 # Lato lungo massimo: abbastanza per retina su card ~300px, evita file multi-MB.
 MEMBER_PHOTO_MAX_EDGE = 1600
-MEMBER_PHOTO_JPEG_QUALITY = 88
+MEMBER_PHOTO_JPEG_QUALITY = 75
 
 
 def prepare_member_photo_bytes(

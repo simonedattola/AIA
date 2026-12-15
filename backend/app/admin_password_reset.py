@@ -65,6 +65,8 @@ async def request_admin_password_reset(email: str) -> bool:
         "tokenHash": token_hash,
         "expiresAt": expires.isoformat(),
         "createdAt": _now().isoformat(),
+        # Il link vale RESET_TTL_MINUTES; il documento resta una settimana poi lo toglie il TTL.
+        "expireAt": _now() + timedelta(days=7),
         "usedAt": None,
     }
     await db.admin_password_resets.insert_one(doc)
