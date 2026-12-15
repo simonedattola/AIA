@@ -40,6 +40,8 @@ from app.image_compress import compress_raster, looks_like_raster  # noqa: E402
 
 UPLOAD_RE = re.compile(r"/api/uploads/([^\"'\s?#]+)")
 SKIP_WALK = {"uploads.chunks", "uploads.files"}
+# Atlas nega dbStats su questi database a un utente non admin (errore 8000).
+SKIP_DB_STATS = {"local", "config"}
 # Margine sotto il tetto M0 (512 MB) durante la riscrittura, un file alla volta.
 APPLY_CEILING_BYTES = 500 * 1024 * 1024
 
@@ -91,21 +93,26 @@ def _walk(value, refs: set[str], embedded: list[int]) -> None:
 def _coll_stats(db, name: str) -> dict:
     try:
         stats = db.command("collStats", name)
-        return {
-            "count": int(stats.get("count") or 0),
-            "size": int(stats.get("size") or 0),
-            "storageSize": int(stats.get("storageSize") or 0),
-            "indexSize": int(stats.get("totalIndexSize") or 0),
-        }
     except Exception:
-        rows = list(db[name].aggregate([{"$collStats": {"storageStats": {}}}]))
+        stats = None
+    if stats is None:
+        try:
+            rows = list(db[name].aggregate([{"$collStats": {"storageStats": {}}}]))
+        except Exception as exc:
+            raise RuntimeError(f"statistiche non leggibili ({exc})") from exc
         storage = (rows[0].get("storageStats") if rows else None) or {}
-        return {
-            "count": int(storage.get("count") or 0),
-            "size": int(storage.get("size") or 0),
-            "storageSize": int(storage.get("storageSize") or 0),
-            "indexSize": int(storage.get("totalIndexSize") or 0),
+        stats = {
+            "count": storage.get("count") or 0,
+            "size": storage.get("size") or 0,
+            "storageSize": storage.get("storageSize") or 0,
+            "totalIndexSize": storage.get("totalIndexSize") or 0,
         }
+    return {
+        "count": int(stats.get("count") or 0),
+        "size": int(stats.get("size") or 0),
+        "storageSize": int(stats.get("storageSize") or 0),
+        "indexSize": int(stats.get("totalIndexSize") or 0),
+    }
 
 
 def _db_logical(stats: dict) -> int:
@@ -116,12 +123,26 @@ def collect_refs(db) -> tuple[set[str], int, dict[str, int]]:
     refs: set[str] = set()
     embedded_by_coll: dict[str, int] = {}
     embedded_total = 0
-    for name in sorted(db.list_collection_names()):
+    try:
+        names = sorted(db.list_collection_names())
+    except Exception as exc:
+        print(f"  Elenco collection non leggibile ({exc})")
+        return refs, embedded_total, embedded_by_coll
+    for name in names:
         if name.startswith("system.") or name in SKIP_WALK:
             continue
         coll_embedded: list[int] = []
-        for doc in db[name].find({}):
-            _walk(doc, refs, coll_embedded)
+        try:
+            docs = db[name].find({})
+        except Exception as exc:
+            print(f"  {name}: documenti non leggibili ({exc})")
+            continue
+        try:
+            for doc in docs:
+                _walk(doc, refs, coll_embedded)
+        except Exception as exc:
+            print(f"  {name}: documenti non leggibili ({exc})")
+            continue
         if coll_embedded:
             embedded_by_coll[name] = sum(coll_embedded)
             embedded_total += embedded_by_coll[name]
@@ -185,8 +206,20 @@ def main() -> int:
     print("=== Database sul cluster ===")
     cluster_logical = 0
     target_logical = 0
-    for name in sorted(client.list_database_names()):
-        stats = client[name].command("dbStats")
+    try:
+        database_names = sorted(client.list_database_names())
+    except Exception as exc:
+        print(f"  Elenco database non leggibile ({exc})")
+        database_names = [db_name]
+    for name in database_names:
+        if name in SKIP_DB_STATS:
+            print(f"  {name}: statistiche non leggibili (database di sistema)")
+            continue
+        try:
+            stats = client[name].command("dbStats")
+        except Exception as exc:
+            print(f"  {name}: statistiche non leggibili ({exc})")
+            continue
         logical = _db_logical(stats)
         cluster_logical += logical
         mark = "  <-- questo sito" if name == db_name else ""
@@ -202,13 +235,18 @@ def main() -> int:
 
     print(f"=== Collection in {db_name} ===")
     rows = []
-    for name in db.list_collection_names():
+    try:
+        collection_names = list(db.list_collection_names())
+    except Exception as exc:
+        print(f"  Elenco collection non leggibile ({exc})")
+        collection_names = []
+    for name in collection_names:
         if name.startswith("system."):
             continue
         try:
             stats = _coll_stats(db, name)
         except Exception as exc:
-            print(f"  {name}: statistiche non lette ({exc})")
+            print(f"  {name}: statistiche non leggibili ({exc})")
             continue
         rows.append((stats["size"] + stats["indexSize"], name, stats))
     rows.sort(reverse=True)
@@ -233,10 +271,14 @@ def main() -> int:
 
     fs = GridFS(db, collection="uploads")
     grouped: dict[str, list[dict]] = defaultdict(list)
-    for doc in db["uploads.files"].find(
-        {}, {"filename": 1, "length": 1, "uploadDate": 1, "contentType": 1}
-    ):
-        grouped[doc.get("filename") or ""].append(doc)
+    try:
+        file_docs = db["uploads.files"].find(
+            {}, {"filename": 1, "length": 1, "uploadDate": 1, "contentType": 1}
+        )
+        for doc in file_docs:
+            grouped[doc.get("filename") or ""].append(doc)
+    except Exception as exc:
+        print(f"  uploads.files non leggibile ({exc})")
 
     print("=== GridFS collection uploads ===")
     print(f"  File distinti: {len(grouped)}")
