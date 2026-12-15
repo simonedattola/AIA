@@ -78,7 +78,14 @@ def _gridfs_size(name: str) -> int | None:
 
 
 def save_bytes(name: str, data: bytes, content_type: str | None = None) -> str:
-    """Persist file bytes; return public relative path `/api/uploads/{name}`."""
+    """Persist file bytes; return public relative path `/api/uploads/{name}`.
+
+    Le immagini raster vengono ridimensionate prima della scrittura (vedi
+    ``image_compress``), così GridFS su Atlas non accumula foto da telefono.
+    """
+    from .image_compress import prepare_upload_image
+
+    name, data, content_type = prepare_upload_image(name, data, content_type)
     if use_object_storage():
         from .paths import _s3_bucket
 

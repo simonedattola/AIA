@@ -99,6 +99,8 @@ async def _mark_reminder_sent(
             "memberId": member_id,
             "leadHours": lead_hours,
             "sentAt": datetime.now(timezone.utc).isoformat(),
+            # Oltre la data dell'evento: il log evita il doppio invio, poi scade da solo.
+            "expireAt": datetime.now(timezone.utc) + timedelta(days=400),
         }
     )
 

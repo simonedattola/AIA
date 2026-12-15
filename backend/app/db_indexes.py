@@ -10,6 +10,7 @@ Field names match the live AIA Legnano schema (not legacy placeholders):
 from __future__ import annotations
 
 import logging
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from .db import get_db
@@ -100,7 +101,56 @@ INDEX_SPECS: list[tuple[str, list[tuple[str, int]], dict[str, Any]]] = [
         [("email", 1), ("createdAt", -1)],
         {"name": "admin_password_resets_email_created"},
     ),
+    # TTL: il campo è una data BSON. expireAfterSeconds=0 cancella quando expireAt è passato.
+    # I token di reset restano 7 giorni (il link email scade prima, a 60 minuti).
+    # I log promemoria evento restano 400 giorni: la mail parte vicino alla data, non prima.
+    (
+        "admin_password_resets",
+        [("expireAt", 1)],
+        {"name": "admin_password_resets_expire", "expireAfterSeconds": 0},
+    ),
+    (
+        "event_reminder_log",
+        [("expireAt", 1)],
+        {"name": "event_reminder_log_expire", "expireAfterSeconds": 0},
+    ),
 ]
+
+
+def _parse_iso(value: object) -> datetime | None:
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+async def backfill_expire_at(db) -> None:
+    """Aggiunge expireAt ai documenti vecchi, così l'indice TTL può applicarsi.
+
+    Non tocca foto, articoli o GridFS. Solo token di reset e log promemoria.
+    """
+    now = datetime.now(timezone.utc)
+    async for doc in db.admin_password_resets.find(
+        {"expireAt": {"$exists": False}}, {"createdAt": 1}
+    ):
+        created = _parse_iso(doc.get("createdAt")) or now
+        await db.admin_password_resets.update_one(
+            {"_id": doc["_id"]},
+            {"$set": {"expireAt": created + timedelta(days=7)}},
+        )
+    async for doc in db.event_reminder_log.find(
+        {"expireAt": {"$exists": False}}, {"sentAt": 1}
+    ):
+        sent = _parse_iso(doc.get("sentAt")) or now
+        await db.event_reminder_log.update_one(
+            {"_id": doc["_id"]},
+            {"$set": {"expireAt": sent + timedelta(days=400)}},
+        )
 
 
 async def create_indexes(db=None) -> int:
@@ -124,6 +174,10 @@ async def create_indexes(db=None) -> int:
                 coll_name,
                 exc,
             )
+    try:
+        await backfill_expire_at(db)
+    except Exception as exc:
+        logger.warning("TTL expireAt backfill skipped: %s", exc)
     logger.info("Mongo indexes ensured (%s definitions)", created)
     return created
 

@@ -84,11 +84,24 @@ Store cron output / dump directories on a volume that is itself snapshotted.
 ## Production uploads (Railway)
 
 On **MongoDB Atlas** (`mongodb+srv://…`) the API defaults to **GridFS** (`STORAGE_BACKEND=auto`):
-files live in the same free Atlas database and survive Railway redeploys.
+files live in the same Atlas database and survive Railway redeploys. The production
+service has **no Railway volume** (the container disk is wiped on every deploy), so
+uploads cannot be moved to local disk without losing them.
+
+Raster images are resized before they are stored (`app/image_compress.py`: longest
+edge 1600 px, JPEG or WebP quality 75). That keeps the free M0 cluster (512 MB
+logical size) from filling up with original phone photos. PDF, audio and other
+non-image files are stored as uploaded.
+
+Existing GridFS images are **not** rewritten on deploy. To measure and shrink them,
+run `backend/scripts/shrink_mongo_storage.py` (dry-run by default). See the script
+docstring. Do not point production at `STORAGE_BACKEND=local` unless `UPLOAD_DIR`
+is a persistent volume.
 
 - Force GridFS: `STORAGE_BACKEND=gridfs`
 - Local disk only (docker compose volume): `STORAGE_BACKEND=local`
-- Photos uploaded before this change must be **re-uploaded** (old files on the
+- Optional knobs: `IMAGE_COMPRESS`, `IMAGE_MAX_EDGE`, `IMAGE_JPEG_QUALITY`
+- Photos uploaded before GridFS existed must be **re-uploaded** (old files on the
   ephemeral container disk are already gone).
 
 ## Production object storage (AWS S3 / Cloudflare R2)

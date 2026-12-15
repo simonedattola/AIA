@@ -1,5 +1,7 @@
 """Reset password amministratore."""
 
+from datetime import datetime, timezone
+
 import pytest
 
 from app.admin_password_reset import (
@@ -142,3 +144,6 @@ async def test_forgot_password_sends_for_admin(monkeypatch):
     assert ok is True
     assert len(sent) == 1
     assert sent[0][0] == admin["email"]
+    expire_at = db.admin_password_resets.docs[0]["expireAt"]
+    assert isinstance(expire_at, datetime)
+    assert expire_at > datetime.now(timezone.utc)
